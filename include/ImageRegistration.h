@@ -1,9 +1,10 @@
-#ifndef _IMAGE_REGISTRATION_H_
-#define _IMAGE_REGISTRATION_H_
+#ifndef IMAGE_REGISTRATION_H
+#define IMAGE_REGISTRATION_H
 
 #include "coord2d.hpp"
 #include "Field.hpp"
 #include "RegistrationConfiguration.hpp"
+#include "mxParseField.hpp"
 #include "IterativeSolver.hpp"
 
 #include <memory>
@@ -42,13 +43,19 @@ class ImageRegistration {
         static bool isInitialized(); 
 
         // Getters and setters
-        void set_reference_image(const opticalflow::Image& im);
-        void set_moving_image(const opticalflow::Image& im);
-        const opticalflow::Motion& get_estimated_motion() const;
-        opticalflow::Image get_residue() const;
+        void setReferenceImage(const parseInputField& parser, const dim dimin);
+        void setMovingImage(const parseInputField& parser, const dim dimin);
+        
+        void getEstimatedMotion(parseOutputField& parser, const dim dimin) const;
+        const opticalflow::Motion& getEstimatedMotion() const;
+
+        void getResidueImage(parseOutputField& parser, const dim dimin) const;
 
         // Estimate motion
-        void estimate_optical_flow();
+        void estimateOpticalFlow();
+
+        // Warp with (estimated) deformation vector field
+        void warp2d(parseOutputField& parserImageOut, const parseInputField& parserImageIn, const dim dimin) const;
 };
 
 #endif

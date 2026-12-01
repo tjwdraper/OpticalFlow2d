@@ -1,5 +1,5 @@
-#ifndef _GRADIENTS_H_
-#define _GRADIENTS_H_
+#ifndef GRADIENTS_HPP
+#define GRADIENTS_HPP
 
 #include "coord2d.hpp"
 #include "Field.hpp"

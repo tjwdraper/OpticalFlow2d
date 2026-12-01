@@ -64,7 +64,6 @@ ImageRegistration::~ImageRegistration() {
         _Iref[s].reset();
         _Imov[s].reset();
         _motion[s].reset();
-        // _c[s].reset();
         _solver[s].reset();
     }
 }
@@ -97,9 +96,9 @@ bool ImageRegistration::isInitialized() {
 }
 
 // Getters and setters
-void ImageRegistration::set_reference_image(const opticalflow::Image& image) {
-    // Set finest pyramid level
-    *_Iref[0] = image;
+void ImageRegistration::setReferenceImage(const parseInputField& parser, const dim dimin) {
+    // Set the fines pyramid level
+    *_Iref[0] = parser.readImage(dimin);
 
     // Smooth finest level
     const opticalflow::gaussianConv2d filter(0.8);
@@ -118,9 +117,9 @@ void ImageRegistration::set_reference_image(const opticalflow::Image& image) {
     }
 }
 
-void ImageRegistration::set_moving_image(const opticalflow::Image& image) {
-    // Set finest pyramid level
-    *_Imov[0] = image;
+void ImageRegistration::setMovingImage(const parseInputField& parser, const dim dimin) {
+    // Set the fines pyramid level
+    *_Imov[0] = parser.readImage(dimin);
 
     // Smooth finest level
     const opticalflow::gaussianConv2d filter(0.8);
@@ -139,18 +138,21 @@ void ImageRegistration::set_moving_image(const opticalflow::Image& image) {
     }
 }
 
-const opticalflow::Motion& ImageRegistration::get_estimated_motion() const {
+const opticalflow::Motion& ImageRegistration::getEstimatedMotion() const {
     return *_motion[0];
 }
 
-opticalflow::Image ImageRegistration::get_residue() const {
+void ImageRegistration::getEstimatedMotion(parseOutputField& parser, const dim dimin) const {
+    const opticalflow::Motion& motion = *_motion[0];
+
+    parser.writeMotion(motion, dimin);
+}
+
+void ImageRegistration::getResidueImage(parseOutputField& parser, const dim dimin) const {
     // Dereference images and motion field
     const opticalflow::Image& Iref = *_Iref[0];
     const opticalflow::Image& Imov = *_Imov[0];
     const opticalflow::Motion& motion = *_motion[0];
-
-    // Get the image dimensions
-    const dim dimin = Iref.get_dimensions();
 
     // Compute image gradient of moving image
     opticalflow::Motion image_gradient(dimin);
@@ -169,11 +171,13 @@ opticalflow::Image ImageRegistration::get_residue() const {
         c.set(Iref.at(idx) - Imov.at(idx) - dot(u, dI), idx);
     }
 
-    return c;
+    // Set to parser variable
+    parser.writeImage(c, dimin);
+
 }
 
 // Estimate motion
-void ImageRegistration::estimate_optical_flow() {    
+void ImageRegistration::estimateOpticalFlow() {    
 
     // Multiresolution pyramid
     for (int s = static_cast<int>(_nscales); s >= 0; s--) {
@@ -218,5 +222,20 @@ void ImageRegistration::estimate_optical_flow() {
 
     // Done
     return;
+}
+
+void ImageRegistration::warp2d(parseOutputField& parserImageOut, const parseInputField& parserImageIn, const dim dimin) const {
+    // Get the input image
+    opticalflow::Image Imov = parserImageIn.readImage(dimin);
+
+    // Get the motion field
+    const opticalflow::Motion& motion = getEstimatedMotion();
+
+    // Get the registered image
+    opticalflow::Image Ireg(dimin);
+    opticalflow::interp2d::warp2d(Ireg, Imov, motion);
+
+    // Return through parser
+    parserImageOut.writeImage(Ireg, dimin);
 }
 

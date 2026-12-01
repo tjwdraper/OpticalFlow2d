@@ -1,5 +1,5 @@
-#ifndef _COORD2D_H_
-#define _COORD2D_H_
+#ifndef COORD2D_HPP
+#define COORD2D_HPP
 
 #include <cmath>
 #include <stdexcept>
