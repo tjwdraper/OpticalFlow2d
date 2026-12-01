@@ -51,7 +51,7 @@ struct RegistrationConfiguration {
 
     double resampling_factor;
 
-    dim size_image() {
+    dim getImageSize() {
         if (solver_parameters.empty())
             throw std::logic_error("Error: solver_parameters is empty.");
         return solver_parameters[0].dimin;

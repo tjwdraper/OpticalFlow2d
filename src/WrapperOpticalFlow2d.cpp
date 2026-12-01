@@ -28,7 +28,7 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         ImageRegistration::createInstance(config);
 
         // Set the output dimension for image and motion field
-        dimin = config.size_image();
+        dimin = config.getImageSize();
     }
 
     // Load the images and estimate motion through image registration
@@ -36,14 +36,14 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         // Read the input images
         ImageRegistration& myImageRegistration = ImageRegistration::getInstance();
 
-        mxParseInputField parser_ref_image(prhs[0]);
-        mxParseInputField parser_mov_image(prhs[1]);
+        mxParseInputField parserRefImage(prhs[0]);
+        mxParseInputField parserMovImage(prhs[1]);
 
-        myImageRegistration.set_reference_image(parser_ref_image, dimin);
-        myImageRegistration.set_moving_image(parser_mov_image, dimin);
+        myImageRegistration.setReferenceImage(parserRefImage, dimin);
+        myImageRegistration.setMovingImage(parserMovImage, dimin);
 
         // Do the registration
-        myImageRegistration.estimate_optical_flow();
+        myImageRegistration.estimateOpticalFlow();
     }
 
     // Return the motion field
@@ -51,7 +51,7 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         ImageRegistration& myImageRegistration = ImageRegistration::getInstance();
         mxParseOutputField parser(plhs[0]);
 
-        myImageRegistration.get_estimated_motion(parser, dimin);
+        myImageRegistration.getEstimatedMotion(parser, dimin);
     }
 
     // Return the motion field and residue image
@@ -60,19 +60,8 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mxParseOutputField parser_motion(plhs[0]);
         mxParseOutputField parser_residue(plhs[1]);
 
-        myImageRegistration.get_estimated_motion(parser_motion, dimin);
-        myImageRegistration.get_residue_image(parser_residue, dimin);
-
-
-        // myImageRegistration.get_estimated_motion(
-        //     std::make_unique<mxParseField>(plhs[0]),
-        //     dimin
-        // );
-
-        // myImageRegistration.get_residue_image(
-        //     std::make_unique<mxParseField>(plhs[1]),
-        //     dimin
-        // );
+        myImageRegistration.getEstimatedMotion(parser_motion, dimin);
+        myImageRegistration.getResidueImage(parser_residue, dimin);
     }
 
     // Warp the input image with the estimated motion
@@ -84,18 +73,13 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
 
         // Warp the image with the motion field
         opticalflow::Image Ireg(dimin);
-        const opticalflow::Motion& motion = myImageRegistration.get_estimated_motion();
+        const opticalflow::Motion& motion = myImageRegistration.getEstimatedMotion();
         opticalflow::interp2d::warp2d(Ireg, Imov, motion);
 
         // Create output array and poiter to data
         mxParseOutputField out_parser(plhs[0]);
         out_parser.writeImage(Ireg, dimin);
     }
-
-    // Close the library
-    // else if ((nlhs == 0) && (nrhs == 0) && (ImageRegistration::isInitialized())) {
-    //     ImageRegistration::shutdownInstance();
-    // }
 
     else {
         mexErrMsgTxt("Error: invalid number of input and output variables gives.\n");
