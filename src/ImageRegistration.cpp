@@ -97,9 +97,9 @@ bool ImageRegistration::isInitialized() {
 }
 
 // Getters and setters
-void ImageRegistration::set_reference_image(const opticalflow::Image& image) {
-    // Set finest pyramid level
-    *_Iref[0] = image;
+void ImageRegistration::set_reference_image(const parseInputField& parser, const dim dimin) {
+    // Set the fines pyramid level
+    *_Iref[0] = parser.readImage(dimin);
 
     // Smooth finest level
     const opticalflow::gaussianConv2d filter(0.8);
@@ -118,9 +118,9 @@ void ImageRegistration::set_reference_image(const opticalflow::Image& image) {
     }
 }
 
-void ImageRegistration::set_moving_image(const opticalflow::Image& image) {
-    // Set finest pyramid level
-    *_Imov[0] = image;
+void ImageRegistration::set_moving_image(const parseInputField& parser, const dim dimin) {
+    // Set the fines pyramid level
+    *_Imov[0] = parser.readImage(dimin);
 
     // Smooth finest level
     const opticalflow::gaussianConv2d filter(0.8);
@@ -139,18 +139,63 @@ void ImageRegistration::set_moving_image(const opticalflow::Image& image) {
     }
 }
 
+// void ImageRegistration::set_reference_image(const opticalflow::Image& image) {
+//     // Set finest pyramid level
+//     *_Iref[0] = image;
+
+//     // Smooth finest level
+//     const opticalflow::gaussianConv2d filter(0.8);
+//     filter.convolute(*_Iref[0]);
+
+//     // Anti-aliasing filter for downsampling
+//     const double sigma_aa = 0.6 * std::sqrt(1.0 / (_resampling_factor * _resampling_factor) - 1.0);
+//     const opticalflow::gaussianConv2d filter_aa(sigma_aa);
+
+//     // Build Gaussian pyramid
+//     for (std::size_t s = 1; s <= _nscales; ++s) {
+//         opticalflow::Image I_aa(*_Iref[s - 1]);
+
+//         filter_aa.convolute(I_aa);
+//         opticalflow::interp2d::resize(*_Iref[s], I_aa);
+//     }
+// }
+
+// void ImageRegistration::set_moving_image(const opticalflow::Image& image) {
+//     // Set finest pyramid level
+//     *_Imov[0] = image;
+
+//     // Smooth finest level
+//     const opticalflow::gaussianConv2d filter(0.8);
+//     filter.convolute(*_Imov[0]);
+
+//     // Anti-aliasing filter for downsampling
+//     const double sigma_aa = 0.6 * std::sqrt(1.0 / (_resampling_factor * _resampling_factor) - 1.0);
+//     const opticalflow::gaussianConv2d filter_aa(sigma_aa);
+
+//     // Build Gaussian pyramid
+//     for (std::size_t s = 1; s <= _nscales; ++s) {
+//         opticalflow::Image I_aa(*_Imov[s - 1]);
+
+//         filter_aa.convolute(I_aa);
+//         opticalflow::interp2d::resize(*_Imov[s], I_aa);
+//     }
+// }
+
 const opticalflow::Motion& ImageRegistration::get_estimated_motion() const {
     return *_motion[0];
 }
 
-opticalflow::Image ImageRegistration::get_residue() const {
+void ImageRegistration::get_estimated_motion(parseOutputField& parser, const dim dimin) const {
+    const opticalflow::Motion& motion = *_motion[0];
+
+    parser.writeMotion(motion, dimin);
+}
+
+void ImageRegistration::get_residue_image(parseOutputField& parser, const dim dimin) const {
     // Dereference images and motion field
     const opticalflow::Image& Iref = *_Iref[0];
     const opticalflow::Image& Imov = *_Imov[0];
     const opticalflow::Motion& motion = *_motion[0];
-
-    // Get the image dimensions
-    const dim dimin = Iref.get_dimensions();
 
     // Compute image gradient of moving image
     opticalflow::Motion image_gradient(dimin);
@@ -169,8 +214,39 @@ opticalflow::Image ImageRegistration::get_residue() const {
         c.set(Iref.at(idx) - Imov.at(idx) - dot(u, dI), idx);
     }
 
-    return c;
+    // Set to parser variable
+    parser.writeImage(c, dimin);
+
 }
+
+// opticalflow::Image ImageRegistration::get_residue_image() const {
+//     // Dereference images and motion field
+//     const opticalflow::Image& Iref = *_Iref[0];
+//     const opticalflow::Image& Imov = *_Imov[0];
+//     const opticalflow::Motion& motion = *_motion[0];
+
+//     // Get the image dimensions
+//     const dim dimin = Iref.get_dimensions();
+
+//     // Compute image gradient of moving image
+//     opticalflow::Motion image_gradient(dimin);
+//     opticalflow::gradients::gradient(image_gradient, Imov);
+
+//     // Allocate memory for output
+//     opticalflow::Image c(dimin);
+
+//     // Compute the residue c
+//     for (std::size_t idx = 0; idx < Iref.get_size(); ++idx) {
+//         // Select deformation vector
+//         const vector2d u = motion.at(idx);
+//         const vector2d dI = image_gradient.at(idx);
+
+//         // Compute residue at voxel
+//         c.set(Iref.at(idx) - Imov.at(idx) - dot(u, dI), idx);
+//     }
+
+//     return c;
+// }
 
 // Estimate motion
 void ImageRegistration::estimate_optical_flow() {    

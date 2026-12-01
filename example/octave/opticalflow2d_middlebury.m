@@ -167,7 +167,7 @@ Ireg = OctaveOpticalFlow2d(Imov);
 % Close C++ object
 % =============================================================
 
-OctaveOpticalFlow2d();
+% OctaveOpticalFlow2d();
 
 %% ============================================================
 % Ground-truth validity mask

@@ -4,6 +4,7 @@
 #include "coord2d.hpp"
 #include "Field.hpp"
 #include "RegistrationConfiguration.hpp"
+#include "mxParseField.hpp"
 #include "IterativeSolver.hpp"
 
 #include <memory>
@@ -42,10 +43,17 @@ class ImageRegistration {
         static bool isInitialized(); 
 
         // Getters and setters
-        void set_reference_image(const opticalflow::Image& im);
-        void set_moving_image(const opticalflow::Image& im);
+        void set_reference_image(const parseInputField& parser, const dim dimin);
+        void set_moving_image(const parseInputField& parser, const dim dimin);
+        
+        void get_estimated_motion(parseOutputField& parser, const dim dimin) const;
         const opticalflow::Motion& get_estimated_motion() const;
-        opticalflow::Image get_residue() const;
+
+        void get_residue_image(parseOutputField& parser, const dim dimin) const;
+
+        // void set_reference_image(const opticalflow::Image& im);
+        // void set_moving_image(const opticalflow::Image& im);
+        // opticalflow::Image get_residue() const;
 
         // Estimate motion
         void estimate_optical_flow();
