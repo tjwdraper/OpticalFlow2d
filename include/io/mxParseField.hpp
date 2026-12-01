@@ -89,7 +89,7 @@ class mxParseOutputField : public parseOutputField {
             _field = mxCreateNumericArray(3, dimin_mw, mxDOUBLE_CLASS, mxREAL);
             double* data = mxGetPr(_field);
 
-            const std::size_t N = motion.get_size();
+            const int N = motion.get_size();
 
             for (int i = 0; i < N; ++i) {
                 const vector2d v = motion.at(i);

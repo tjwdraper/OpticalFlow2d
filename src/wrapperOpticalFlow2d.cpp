@@ -57,21 +57,21 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     // Return the motion field and residue image
     else if ((nlhs == 2) && (nrhs == 0) && (ImageRegistration::isInitialized())) {
         ImageRegistration& myImageRegistration = ImageRegistration::getInstance();
-        mxParseOutputField parser_motion(plhs[0]);
-        mxParseOutputField parser_residue(plhs[1]);
+        mxParseOutputField parserMotion(plhs[0]);
+        mxParseOutputField parserResidue(plhs[1]);
 
-        myImageRegistration.getEstimatedMotion(parser_motion, dimin);
-        myImageRegistration.getResidueImage(parser_residue, dimin);
+        myImageRegistration.getEstimatedMotion(parserMotion, dimin);
+        myImageRegistration.getResidueImage(parserResidue, dimin);
     }
 
     // Warp the input image with the estimated motion
     else if((nlhs == 1) && (nrhs == 1) && (ImageRegistration::isInitialized())) {
         ImageRegistration& myImageRegistration = ImageRegistration::getInstance();
 
-        mxParseInputField parser_mov_image(prhs[0]);
-        mxParseOutputField parser_reg_image(plhs[0]);
+        mxParseInputField parserMovImage(prhs[0]);
+        mxParseOutputField parserRegImage(plhs[0]);
 
-        myImageRegistration.warp2d(parser_reg_image, parser_mov_image, dimin);
+        myImageRegistration.warp2d(parserRegImage, parserMovImage, dimin);
     }
 
     else {

@@ -1,5 +1,5 @@
-#ifndef _ITERATIVE_SOLVER_H_
-#define _ITERATIVE_SOLVER_H_
+#ifndef ITERATIVE_SOLVER_HPP
+#define ITERATIVE_SOLVER_HPP
 
 #include "coord2d.hpp"
 #include "conv2d.hpp"

@@ -3,8 +3,8 @@
 // particularly Matlab structs stored a mxArray pointers.
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-#ifndef _MX_PARSER_HPP_
-#define _MX_PARSER_HPP_
+#ifndef MX_PARSER_HPP
+#define MX_PARSER_HPP
 
 #include <string>
 #include <mex.h>

@@ -1,5 +1,5 @@
-#ifndef _IMAGE_REGISTRATION_H_
-#define _IMAGE_REGISTRATION_H_
+#ifndef IMAGE_REGISTRATION_H
+#define IMAGE_REGISTRATION_H
 
 #include "coord2d.hpp"
 #include "Field.hpp"

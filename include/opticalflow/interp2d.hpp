@@ -1,5 +1,5 @@
-#ifndef _INTERP_2D_HPP_
-#define _INTERP_2D_HPP_
+#ifndef INTERP_2D_HPP
+#define INTERP_2D_HPP
 
 #include "Field.hpp"
 

@@ -1,5 +1,5 @@
-#ifndef _CONV_2D_HPP_
-#define _CONV_2D_HPP_
+#ifndef CONV_2D_HPP
+#define CONV_2D_HPP
 
 #include "Field.hpp"
 

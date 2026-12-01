@@ -6,8 +6,8 @@
 //      are used to configure the multiscale image registration process.
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-#ifndef _CONFIGURATION_OPTIONS_HPP_
-#define _CONFIGURATION_OPTIONS_HPP_
+#ifndef CONFIGURATION_OPTIONS_HPP
+#define CONFIGURATION_OPTIONS_HPP
 
 #include <string>
 #include <map>
