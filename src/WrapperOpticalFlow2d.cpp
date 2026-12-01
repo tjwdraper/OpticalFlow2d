@@ -68,17 +68,10 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     else if((nlhs == 1) && (nrhs == 1) && (ImageRegistration::isInitialized())) {
         ImageRegistration& myImageRegistration = ImageRegistration::getInstance();
 
-        mxParseInputField in_parser(prhs[0]);
-        opticalflow::Image Imov = in_parser.readImage(dimin);
+        mxParseInputField parser_mov_image(prhs[0]);
+        mxParseOutputField parser_reg_image(plhs[0]);
 
-        // Warp the image with the motion field
-        opticalflow::Image Ireg(dimin);
-        const opticalflow::Motion& motion = myImageRegistration.getEstimatedMotion();
-        opticalflow::interp2d::warp2d(Ireg, Imov, motion);
-
-        // Create output array and poiter to data
-        mxParseOutputField out_parser(plhs[0]);
-        out_parser.writeImage(Ireg, dimin);
+        myImageRegistration.warp2d(parser_reg_image, parser_mov_image, dimin);
     }
 
     else {

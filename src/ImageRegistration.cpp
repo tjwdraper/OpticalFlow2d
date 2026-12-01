@@ -224,3 +224,18 @@ void ImageRegistration::estimateOpticalFlow() {
     return;
 }
 
+void ImageRegistration::warp2d(parseOutputField& parserImageOut, const parseInputField& parserImageIn, const dim dimin) const {
+    // Get the input image
+    opticalflow::Image Imov = parserImageIn.readImage(dimin);
+
+    // Get the motion field
+    const opticalflow::Motion& motion = getEstimatedMotion();
+
+    // Get the registered image
+    opticalflow::Image Ireg(dimin);
+    opticalflow::interp2d::warp2d(Ireg, Imov, motion);
+
+    // Return through parser
+    parserImageOut.writeImage(Ireg, dimin);
+}
+

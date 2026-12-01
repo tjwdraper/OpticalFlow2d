@@ -53,6 +53,9 @@ class ImageRegistration {
 
         // Estimate motion
         void estimateOpticalFlow();
+
+        // Warp with (estimated) deformation vector field
+        void warp2d(parseOutputField& parserImageOut, const parseInputField& parserImageIn, const dim dimin) const;
 };
 
 #endif
