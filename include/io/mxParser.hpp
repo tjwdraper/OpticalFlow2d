@@ -18,7 +18,7 @@
 
 namespace mxParser {
     template <typename T>
-    T parse_scalar(const mxArray* config, const char* fieldname, const std::optional<T> default_value = std::nullopt) {
+    T parseScalar(const mxArray* config, const char* fieldname, const std::optional<T> default_value = std::nullopt) {
         const mxArray* field = mxGetField(config, 0, fieldname);
         if (!field && !default_value.has_value()) {
             mexErrMsgIdAndTxt("mxParser:InputError", "field %s not found.", fieldname);
@@ -39,7 +39,7 @@ namespace mxParser {
     }
 
     template <typename T>
-    T parse_string(const mxArray* config, const char* fieldname, const std::map<std::string, T>& mapper, const std::optional<T> default_value = std::nullopt) {
+    T parseString(const mxArray* config, const char* fieldname, const std::map<std::string, T>& mapper, const std::optional<T> default_value = std::nullopt) {
         const mxArray* field = mxGetField(config, 0, fieldname);
         if (!field && !default_value.has_value()) {
             mexErrMsgIdAndTxt("mxParser:InputError", "field %s not found.", fieldname);
@@ -53,9 +53,9 @@ namespace mxParser {
             mexErrMsgIdAndTxt("mxParser:TypeError", "field %s is not a valid character array (did you try \" instead of \'?).", fieldname);
         }
 
-        char* field_c = mxArrayToString(field);
-        std::string key(field_c);
-        mxFree(field_c);
+        char* charField = mxArrayToString(field);
+        std::string key(charField);
+        mxFree(charField);
 
         auto it = mapper.find(key);
         if (it == mapper.end()) {
@@ -65,7 +65,7 @@ namespace mxParser {
         return it->second;
     }
 
-    inline dim parse_dim(const mxArray* config, const char* fieldname, const std::optional<dim> default_value = std::nullopt) {
+    inline dim parseDimensions(const mxArray* config, const char* fieldname, const std::optional<dim> default_value = std::nullopt) {
         const mxArray* field = mxGetField(config, 0, fieldname);
         if (!field && !default_value.has_value()) {
             mexErrMsgIdAndTxt("mxParser:InputError", "field %s not found.", fieldname);
@@ -87,12 +87,12 @@ namespace mxParser {
             mexErrMsgIdAndTxt("mxParser:TypeError", "field %s is not of length two (2).", fieldname);
         }
 
-        int32_T* dim_arr = static_cast<int32_T*>(mxGetData(field));
-        return dim(dim_arr[0], dim_arr[1]);
+        int32_T* dimensionsArray = static_cast<int32_T*>(mxGetData(field));
+        return dim(dimensionsArray[0], dimensionsArray[1]);
     }
 
     template <typename T>
-    T* parse_array_ptr(const mxArray* config, const char* fieldname) {
+    T* parseArrayPtr(const mxArray* config, const char* fieldname) {
         const mxArray* field = mxGetField(config, 0, fieldname);
         if (!field) {
             mexErrMsgIdAndTxt("mxParser:InputError", "field %s not found.", fieldname);        
@@ -121,7 +121,7 @@ namespace mxParser {
         }
     }
 
-    inline std::size_t parse_array_size(const mxArray* config, const char* fieldname) {
+    inline std::size_t parseArraySize(const mxArray* config, const char* fieldname) {
         const mxArray* field = mxGetField(config, 0, fieldname);
         if (!field) {
             mexErrMsgIdAndTxt("mxParser:InputError", "field %s not found.", fieldname);        

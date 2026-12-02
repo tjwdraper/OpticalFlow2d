@@ -13,12 +13,12 @@
 std::unique_ptr<ImageRegistration> ImageRegistration::_instance = nullptr;
 
 // Constructor
-ImageRegistration::ImageRegistration(const RegistrationConfiguration& config) {
+ImageRegistration::ImageRegistration(const registrationConfiguration& config) {
     // Registration parameters
-    _nscales = config.nscales;
-    _nrefine = config.nrefine;
-    _option = config.model_option;
-    _resampling_factor = config.resampling_factor;
+    _nscales = config.getNumScales();
+    _nrefine = config.getNumRefine();
+    _option = config.getModelOption();
+    _resamplingFactor = config.resampling_factor;
 
     // Allocate image and motion 
     _Iref.resize(_nscales + 1);
@@ -26,26 +26,26 @@ ImageRegistration::ImageRegistration(const RegistrationConfiguration& config) {
     _motion.resize(_nscales + 1);
     _solver.resize(_nscales + 1);
 
-    for (int s = static_cast<int>(config.nscales); s >= 0; s--) {
+    for (int s = static_cast<int>(config.getNumScales()); s >= 0; s--) {
         // Get the solver parameters for the current scale
-        const SolverParameters& solver_params = config.solver_parameters[s];
+        solverParameters solverParameters = config.getSolverParameters(s);
 
         // Get image dimensions at current resolution level
-        const dim dimin = solver_params.dimin;
+        const dim dimin = solverParameters.getDimensions();
 
         // Allocate memory for images and motion fields at current resolution level
-        _Iref[s] = std::make_unique<opticalflow::Image>(solver_params.dimin);
-        _Imov[s] = std::make_unique<opticalflow::Image>(solver_params.dimin);
-        _motion[s] = std::make_unique<opticalflow::Motion>(solver_params.dimin);
+        _Iref[s] = std::make_unique<opticalflow::Image>(solverParameters.getDimensions());
+        _Imov[s] = std::make_unique<opticalflow::Image>(solverParameters.getDimensions());
+        _motion[s] = std::make_unique<opticalflow::Motion>(solverParameters.getDimensions());
 
-        if (config.model_option == ModelOption::HORN_SCHUNCK) {    
+        if (config.getModelOption() == modelOption::HORN_SCHUNCK) {    
             _solver[s] = std::make_unique<IterativeSolver>(
-                std::make_unique<HornSchunckStrategy>(solver_params)
+                std::make_unique<HornSchunckStrategy>(solverParameters)
             );
         }
-        else if (config.model_option == ModelOption::CORNELIUS_KANADE) {
+        else if (config.getModelOption() == modelOption::CORNELIUS_KANADE) {
             _solver[s] = std::make_unique<IterativeSolver>(
-                std::make_unique<CorneliusKanadeStrategy>(solver_params)
+                std::make_unique<CorneliusKanadeStrategy>(solverParameters)
             );
 
         }
@@ -69,7 +69,7 @@ ImageRegistration::~ImageRegistration() {
 }
 
 // Instance management
-void ImageRegistration::createInstance(const RegistrationConfiguration& config) {
+void ImageRegistration::createInstance(const registrationConfiguration& config) {
     // Check if an instance already exists
     if (_instance)
         throw std::logic_error("Error: ImageRegistration is already initialized.");
@@ -105,7 +105,7 @@ void ImageRegistration::setReferenceImage(const parseInputField& parser, const d
     filter.convolute(*_Iref[0]);
 
     // Anti-aliasing filter for downsampling
-    const double sigma_aa = 0.6 * std::sqrt(1.0 / (_resampling_factor * _resampling_factor) - 1.0);
+    const double sigma_aa = 0.6 * std::sqrt(1.0 / (_resamplingFactor * _resamplingFactor) - 1.0);
     const opticalflow::gaussianConv2d filter_aa(sigma_aa);
 
     // Build Gaussian pyramid
@@ -126,7 +126,7 @@ void ImageRegistration::setMovingImage(const parseInputField& parser, const dim 
     filter.convolute(*_Imov[0]);
 
     // Anti-aliasing filter for downsampling
-    const double sigma_aa = 0.6 * std::sqrt(1.0 / (_resampling_factor * _resampling_factor) - 1.0);
+    const double sigma_aa = 0.6 * std::sqrt(1.0 / (_resamplingFactor * _resamplingFactor) - 1.0);
     const opticalflow::gaussianConv2d filter_aa(sigma_aa);
 
     // Build Gaussian pyramid
@@ -162,7 +162,7 @@ void ImageRegistration::getResidueImage(parseOutputField& parser, const dim dimi
     opticalflow::Image c(dimin);
 
     // Compute the residue c
-    for (std::size_t idx = 0; idx < Iref.get_size(); ++idx) {
+    for (std::size_t idx = 0; idx < Iref.getSize(); ++idx) {
         // Select deformation vector
         const vector2d u = motion.at(idx);
         const vector2d dI = image_gradient.at(idx);
@@ -189,14 +189,14 @@ void ImageRegistration::estimateOpticalFlow() {
         IterativeSolver& solver = *_solver[s];
 
         // Get current image dimensions
-        const dim dimin = solver.parameters().dimin;
+        const dim dimin = solver.parameters().getDimensions();
 
         // Upsample from previous resolution
         if (s < _nscales)
             opticalflow::interp2d::resize(motion, *_motion[s+1]); // Resample estimated DVF from previous resolution level
 
         // Estimate motion at current resolution level
-        solver.estimate_optical_flow(motion, Iref, Imov);
+        solver.estimateOpticalFlow(motion, Iref, Imov);
 
         // If no refine (i.e. _nrefine == 0), continue to next iteration
         if (_nrefine == 0) 
@@ -213,7 +213,7 @@ void ImageRegistration::estimateOpticalFlow() {
             opticalflow::interp2d::warp2d(ImovPropagated, Imov, motion);
 
             // ...use deformed image to estimate an deformation field from Imov_aux -> Iref...
-            solver.estimate_optical_flow(motionPropagated, Iref, ImovPropagated);
+            solver.estimateOpticalFlow(motionPropagated, Iref, ImovPropagated);
 
             // ...accumulate (= motion field composition) to get the estimated deformation field from Imov to Iref
             opticalflow::interp2d::accumulate(motion, motionPropagated);

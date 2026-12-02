@@ -30,7 +30,7 @@ class mxParseInputField : public parseInputField {
             opticalflow::Image image(dimin);
 
             // Copy data
-            std::copy(data, data + image.get_size(), image.data());
+            std::copy(data, data + image.getSize(), image.data());
 
             // Done
             return image;
@@ -52,10 +52,10 @@ class mxParseInputField : public parseInputField {
             vector2d* vals = motion.data();
 
             // Copy data
-            const int N = motion.get_size();
+            const int N = motion.getSize();
             for (int i = 0; i < N; ++i) {
-                vals[i].x = data[i];
-                vals[i].y = data[i + N];
+                vals[i].x = data[i + 0*N];
+                vals[i].y = data[i + 1*N];
             }
 
             // Done
@@ -89,7 +89,7 @@ class mxParseOutputField : public parseOutputField {
             _field = mxCreateNumericArray(3, dimin_mw, mxDOUBLE_CLASS, mxREAL);
             double* data = mxGetPr(_field);
 
-            const int N = motion.get_size();
+            const int N = motion.getSize();
 
             for (int i = 0; i < N; ++i) {
                 const vector2d v = motion.at(i);

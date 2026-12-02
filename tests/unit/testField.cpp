@@ -21,7 +21,7 @@ class FieldTest : public testing::Test {
         opticalflow::Image field{dim(3, 2)};
 };
 
-TEST_F(FieldTest, get_dimensions) {
+TEST_F(FieldTest, getDimensions) {
     // Arange
     dim expected_dims(3, 2);
     dim expected_step(1, 3);
@@ -30,7 +30,7 @@ TEST_F(FieldTest, get_dimensions) {
     // Act
 
     // Assert
-    ASSERT_EQ(field.get_dimensions(), expected_dims);
+    ASSERT_EQ(field.getDimensions(), expected_dims);
     ASSERT_EQ(field.get_step(), expected_step);
     ASSERT_EQ(field.get_size(), expected_size);
 }
@@ -43,7 +43,7 @@ TEST_F(FieldTest, constructor) {
     // Act
 
     // Assert
-    ASSERT_EQ(fcopy.get_dimensions(), field.get_dimensions());
+    ASSERT_EQ(fcopy.getDimensions(), field.getDimensions());
     ASSERT_EQ(fcopy.get_size(), field.get_size());
     for (std::size_t idx = 0; idx < fcopy.get_size(); ++idx)
         ASSERT_EQ(fcopy.at(idx), field.at(idx));
@@ -116,7 +116,7 @@ TEST_F(FieldTest, assignment) {
     field = other;
 
     // Assert
-    ASSERT_EQ(field.get_dimensions(), other.get_dimensions());
+    ASSERT_EQ(field.getDimensions(), other.getDimensions());
     for (std::size_t idx = 0; idx < field.get_size(); ++idx) {
         EXPECT_DOUBLE_EQ(field.at(idx), other.at(idx));
     }

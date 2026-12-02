@@ -5,26 +5,26 @@
 #include "conv2d.hpp"
 #include "gradients.hpp"
 #include "Field.hpp"
-#include "RegistrationConfiguration.hpp"
+#include "registrationConfiguration.hpp"
 
 #include <memory>
 
 // The interface for the iterative solver
 class IterativeSolverStrategy {
     protected:
-        SolverParameters _parameters;
+        solverParameters _solverParameters;
 
     public:
-        IterativeSolverStrategy(const SolverParameters& parameters) : _parameters(parameters) {}
+        IterativeSolverStrategy(const solverParameters& parameters) : _solverParameters(parameters) {}
         virtual ~IterativeSolverStrategy() = default;
-        virtual void estimate_optical_flow(
+        virtual void estimateOpticalFlow(
             opticalflow::Motion& motion,
             const opticalflow::Image& Iref,
             const opticalflow::Image& Imov
         ) = 0;
 
-        const SolverParameters& parameters() const {
-            return _parameters;
+        const solverParameters& parameters() const {
+            return _solverParameters;
         }
 };
 
@@ -41,16 +41,16 @@ class HornSchunckStrategy : public IterativeSolverStrategy {
         HornSchunckStrategy() = delete;
 
     public:
-        HornSchunckStrategy(const SolverParameters& parameters) : dimin(parameters.dimin), IterativeSolverStrategy(parameters) {
+        HornSchunckStrategy(const solverParameters& parameters) : dimin(parameters.getDimensions()), IterativeSolverStrategy(parameters) {
             _motionAverage = std::make_unique<opticalflow::Motion>(dimin);
             _imageGradient = std::make_unique<opticalflow::Motion>(dimin);
             _imageDifference = std::make_unique<opticalflow::Image>(dimin);
         }
         ~HornSchunckStrategy() = default;
 
-        void estimate_optical_flow(opticalflow::Motion& motion, const opticalflow::Image& Iref, const opticalflow::Image& Imov) override {
+        void estimateOpticalFlow(opticalflow::Motion& motion, const opticalflow::Image& Iref, const opticalflow::Image& Imov) override {
             // Registration parameters
-            const SolverParameters& parameters = _parameters;
+            const solverParameters& parameters = _solverParameters;
 
             // Auxiliary variable
             opticalflow::Motion motionNext(dimin);
@@ -70,12 +70,12 @@ class HornSchunckStrategy : public IterativeSolverStrategy {
             filter.convolute(imageDifference);
 
             // Regularization parameters
-            double falpha = 4.0 * parameters.alpha;
+            double falpha = 4.0 * parameters.getAlpha();
 
-            for (std::size_t iter = 0; iter < _parameters.niter; ++iter) {
-                opticalflow::gradients::horn_schunck_average(motionAverage, motion);
+            for (std::size_t iter = 0; iter < _solverParameters.getNumIter(); ++iter) {
+                opticalflow::gradients::hornSchunckAverage(motionAverage, motion);
 
-                for (std::size_t idx = 0; idx < _parameters.size; ++idx) {
+                for (std::size_t idx = 0; idx < _solverParameters.getSize(); ++idx) {
                     // Get values
                     const vector2d& mAvg = motionAverage.at(idx);
                     const vector2d& dI = imageGradient.at(idx);
@@ -91,7 +91,7 @@ class HornSchunckStrategy : public IterativeSolverStrategy {
                 // Convergence criteria
                 double du = opticalflow::motion::norm(motion - motionNext);
                 double m = opticalflow::motion::norm(motionNext);
-                if (du < _parameters.eps * std::max(1.0, m))
+                if (du < _solverParameters.getEps() * std::max(1.0, m))
                     break;
 
                 // Swap
@@ -115,7 +115,7 @@ class CorneliusKanadeStrategy : public IterativeSolverStrategy {
 
 
     public:
-        CorneliusKanadeStrategy(const SolverParameters& parameters) : dimin(parameters.dimin), IterativeSolverStrategy(parameters) {
+        CorneliusKanadeStrategy(const solverParameters& parameters) : dimin(parameters.getDimensions()), IterativeSolverStrategy(parameters) {
             _motionAverage = std::make_unique<opticalflow::Motion>(dimin);
             _cAverage = std::make_unique<opticalflow::Image>(dimin);
             _imageGradient = std::make_unique<opticalflow::Motion>(dimin);
@@ -123,9 +123,9 @@ class CorneliusKanadeStrategy : public IterativeSolverStrategy {
         }
         ~CorneliusKanadeStrategy() = default;
 
-        void estimate_optical_flow(opticalflow::Motion& motion, const opticalflow::Image& Iref, const opticalflow::Image& Imov) override {
+        void estimateOpticalFlow(opticalflow::Motion& motion, const opticalflow::Image& Iref, const opticalflow::Image& Imov) override {
             // Registration parameters
-            const SolverParameters& parameters = _parameters;
+            const solverParameters& parameters = _solverParameters;
 
             // The residue field
             opticalflow::Image c(dimin);
@@ -150,14 +150,14 @@ class CorneliusKanadeStrategy : public IterativeSolverStrategy {
             filter.convolute(imageDifference);
 
             // Regularization parameters
-            double falpha = 4.0 * parameters.alpha;
-            double fbeta = 4.0 * parameters.beta;
+            double falpha = 4.0 * parameters.getAlpha();
+            double fbeta = 4.0 * parameters.getBeta();
 
-            for (std::size_t iter = 0; iter < parameters.niter; ++iter) {
-                opticalflow::gradients::horn_schunck_average(motionAverage, motion);
-                opticalflow::gradients::horn_schunck_average(cAverage, c);
+            for (std::size_t iter = 0; iter < parameters.getNumIter(); ++iter) {
+                opticalflow::gradients::hornSchunckAverage(motionAverage, motion);
+                opticalflow::gradients::hornSchunckAverage(cAverage, c);
 
-                for (std::size_t idx = 0; idx < parameters.size; ++idx) {
+                for (std::size_t idx = 0; idx < parameters.getSize(); ++idx) {
                     // Get values
                     const vector2d& mAvg = motionAverage.at(idx);
                     const double& cAvg = cAverage.at(idx);
@@ -175,7 +175,7 @@ class CorneliusKanadeStrategy : public IterativeSolverStrategy {
                 // Convergence criteria
                 double du = opticalflow::motion::norm(motion - motionNext);
                 double m = opticalflow::motion::norm(motionNext);
-                if (du < _parameters.eps * std::max(1.0, m))
+                if (du < _solverParameters.getEps() * std::max(1.0, m))
                     break;
 
                 // Swap
@@ -196,16 +196,16 @@ class IterativeSolver {
         ~IterativeSolver() = default;
 
         // Getters and setters
-        const SolverParameters& parameters() const {
+        const solverParameters& parameters() const {
             return _strategy->parameters();
         }
 
         // Estimate the optical flow
-        void estimate_optical_flow(
+        void estimateOpticalFlow(
             opticalflow::Motion& motion, 
             const opticalflow::Image& Iref, 
             const opticalflow::Image& Imov) {
-            _strategy->estimate_optical_flow(motion, Iref, Imov);
+            _strategy->estimateOpticalFlow(motion, Iref, Imov);
         }        
 };
 

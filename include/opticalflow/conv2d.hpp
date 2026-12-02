@@ -15,18 +15,18 @@ namespace opticalflow {
     class separableConv2d {
         public:
             // Constructors and deconstructors
-            separableConv2d(const dim dimconv) : 
-                _dimconv(dimconv),
-                _stepconv(1, dimconv.x),
-                _sizeconv(dimconv.x*dimconv.y),
-                _weights_i(dimconv.x),
-                _weights_j(dimconv.y) {
+            separableConv2d(const dim dimin) : 
+                _dimin(dimin),
+                _stride(1, dimin.x),
+                _size(dimin.x*dimin.y),
+                _weightsX(dimin.x),
+                _weightsY(dimin.y) {
 
                 // Check convolution dimensions
-                if (dimconv.x == 0 || dimconv.y == 0)
+                if (dimin.x == 0 || dimin.y == 0)
                     throw std::runtime_error("In separableConv2d(const dim), convolution dimensions must be non-zero.");
 
-                if (dimconv.x % 2 == 0 || dimconv.y % 2 == 0)
+                if (dimin.x % 2 == 0 || dimin.y % 2 == 0)
                     throw std::runtime_error("In separableConv2d(const dim), convolution dimensions must be odd.");
             }
             virtual ~separableConv2d() = default;
@@ -34,11 +34,11 @@ namespace opticalflow {
             // Apply convolution
             template<typename T>
             void convolute(opticalflow::Field<T>& fin) const {
-                const dim dimin = fin.get_dimensions();
+                const dim dimin = fin.getDimensions();
 
                 // Convolution centers
-                const std::size_t center_i = _dimconv.x / 2;
-                const std::size_t center_j = _dimconv.y / 2;
+                const std::size_t cX = _dimin.x / 2;
+                const std::size_t cY = _dimin.y / 2;
 
                 // Apply convolution in y-direction
                 opticalflow::Field<T> intermediate(dimin);
@@ -47,14 +47,14 @@ namespace opticalflow {
                     for (std::size_t j = 0; j < dimin.y; ++j) {
                         T val{};
 
-                        for (std::size_t kj = 0; kj < _dimconv.y; ++kj) {
-                            long jj = static_cast<long>(j) + static_cast<long>(kj) - static_cast<long>(center_j);
+                        for (std::size_t kj = 0; kj < _dimin.y; ++kj) {
+                            long jj = static_cast<long>(j) + static_cast<long>(kj) - static_cast<long>(cY);
 
                             // Clip to boundary
                             if (jj < 0) {jj = 0;}
                             if (jj > dimin.y-1) {jj = dimin.y-1;}
 
-                            val += fin.at(i, static_cast<std::size_t>(jj)) * _weights_j[kj];
+                            val += fin.at(i, static_cast<std::size_t>(jj)) * _weightsY[kj];
                         }
 
                         intermediate.set(val, i, j);
@@ -68,14 +68,14 @@ namespace opticalflow {
                     for (std::size_t j = 0; j < dimin.y; ++j) {
                         T val{};
 
-                        for (std::size_t ki = 0; ki < _dimconv.x; ++ki) {
-                            long ii = static_cast<long>(i) + static_cast<long>(ki) - static_cast<long>(center_i);
+                        for (std::size_t ki = 0; ki < _dimin.x; ++ki) {
+                            long ii = static_cast<long>(i) + static_cast<long>(ki) - static_cast<long>(cX);
 
                             // Clip to boundary
                             if (ii < 0) {ii = 0;}
                             if (ii > dimin.x-1) {ii = dimin.x-1;}
 
-                            val += intermediate.at(static_cast<std::size_t>(ii), j) * _weights_i[ki];
+                            val += intermediate.at(static_cast<std::size_t>(ii), j) * _weightsX[ki];
                         }
 
                         result.set(val, i, j);
@@ -86,31 +86,31 @@ namespace opticalflow {
             
 
         protected:
-            void normalize_weights() {
-                double sum_i = std::accumulate(_weights_i.begin(), _weights_i.end(), 0.0);
-                for (auto& elem : _weights_i)
-                    elem /= sum_i;
+            void normalizeWeights() {
+                double sumX = std::accumulate(_weightsX.begin(), _weightsX.end(), 0.0);
+                for (auto& elem : _weightsX)
+                    elem /= sumX;
                 
-                double sum_j = std::accumulate(_weights_j.begin(), _weights_j.end(), 0.0);
-                for (auto& elem : _weights_j)
-                    elem /= sum_j;
+                double sumY = std::accumulate(_weightsY.begin(), _weightsY.end(), 0.0);
+                for (auto& elem : _weightsY)
+                    elem /= sumY;
             }
 
-            dim _dimconv;
-            dim _stepconv;
-            std::size_t _sizeconv;
+            dim _dimin;
+            dim _stride;
+            std::size_t _size;
 
-            std::vector<double> _weights_i;
-            std::vector<double> _weights_j;
+            std::vector<double> _weightsX;
+            std::vector<double> _weightsY;
     };
 
     class averageConv2d : public separableConv2d {
         public:
-            averageConv2d(const dim dimconv) : separableConv2d(dimconv) {
-                std::fill(_weights_i.begin(), _weights_i.end(), 1.0);
-                std::fill(_weights_j.begin(), _weights_j.end(), 1.0);
+            averageConv2d(const dim dimin) : separableConv2d(dimin) {
+                std::fill(_weightsX.begin(), _weightsX.end(), 1.0);
+                std::fill(_weightsY.begin(), _weightsY.end(), 1.0);
 
-                normalize_weights();
+                normalizeWeights();
             }
             ~averageConv2d() = default;
     };
@@ -118,14 +118,14 @@ namespace opticalflow {
     class gaussianConv2d : public separableConv2d {
         public:
             // Constructors and deconstructors
-            gaussianConv2d(const dim dimconv, const vector2d sigma) : separableConv2d(dimconv), _sigma(sigma) {
+            gaussianConv2d(const dim dimin, const vector2d sigma) : separableConv2d(dimin), _sigma(sigma) {
                 if (sigma.x <= 0.0 || sigma.y <= 0.0)
                     throw std::runtime_error("In gaussianConv2d(const dim, const vector2d), sigma must be positive.");
 
-                _weights_i = gaussian_weights(dimconv.x, sigma.x);
-                _weights_j = gaussian_weights(dimconv.y, sigma.y);
+                _weightsX = gaussianWeights(dimin.x, sigma.x);
+                _weightsY = gaussianWeights(dimin.y, sigma.y);
 
-                normalize_weights();
+                normalizeWeights();
             }
             gaussianConv2d(const vector2d sigma) : gaussianConv2d(dim(2*static_cast<std::size_t>(std::ceil(3.0 * sigma.x)) + 1), sigma) {}
             virtual ~gaussianConv2d() = default;
@@ -134,13 +134,13 @@ namespace opticalflow {
             vector2d get_sigma() const {return _sigma;}
 
         private:
-            std::vector<double> gaussian_weights(std::size_t n, double sigma) {
+            std::vector<double> gaussianWeights(std::size_t n, double sigma) {
                 std::vector<double> weights(n);
 
-                const double center = static_cast<double>(n-1) / 2.0;
+                const double c = static_cast<double>(n-1) / 2.0;
 
                 for (std::size_t i = 0; i < n; ++i) {
-                    double x = static_cast<double>(i) - center;
+                    double x = static_cast<double>(i) - c;
                     weights[i] = std::exp(-x*x / (2.0 * sigma * sigma));
                 }
 

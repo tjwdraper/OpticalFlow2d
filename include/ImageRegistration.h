@@ -3,7 +3,7 @@
 
 #include "coord2d.hpp"
 #include "Field.hpp"
-#include "RegistrationConfiguration.hpp"
+#include "registrationConfiguration.hpp"
 #include "mxParseField.hpp"
 #include "IterativeSolver.hpp"
 
@@ -16,13 +16,13 @@ class ImageRegistration {
 
         // Remove default constructor, create constructor for registration parameters
         ImageRegistration() = delete;
-        ImageRegistration(const RegistrationConfiguration& config);
+        ImageRegistration(const registrationConfiguration& config);
 
         // Private members
         std::size_t _nscales;
         std::size_t _nrefine;
-        ModelOption _option;
-        double _resampling_factor;
+        modelOption _option;
+        double _resamplingFactor;
 
         std::vector<std::unique_ptr<IterativeSolver>> _solver;
 
@@ -32,7 +32,7 @@ class ImageRegistration {
 
     public:
         // Instance management
-        static void createInstance(const RegistrationConfiguration& config);
+        static void createInstance(const registrationConfiguration& config);
         static ImageRegistration& getInstance(); 
         static void shutdownInstance();
 

@@ -22,7 +22,7 @@ void mexFunction (int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             ImageRegistration::shutdownInstance();
 
         // Read the registration configuration from the input mxArray
-        RegistrationConfiguration config = mxParseRegistrationConfiguration(prhs[0]);
+        registrationConfiguration config = mxParseRegistrationConfiguration(prhs[0]);
 
         // Create the ImageRegistration instance with the parsed configuration
         ImageRegistration::createInstance(config);

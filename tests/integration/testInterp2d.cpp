@@ -31,7 +31,7 @@ TEST(Interp2DTest, BilinearInterpolation) {
         interp2d::interpolate_at_value<double>(
             image,
             vector2d(1.5, 1.5),
-            image.get_dimensions()),
+            image.getDimensions()),
         7.0
     );
 
@@ -40,7 +40,7 @@ TEST(Interp2DTest, BilinearInterpolation) {
         interp2d::interpolate_at_value<double>(
             image,
             vector2d(1.0, 2.0),
-            image.get_dimensions()),
+            image.getDimensions()),
         6.0
     );
 }
@@ -67,7 +67,7 @@ TEST(Interp2DTest, BilinearInterpolationAtBoundary) {
         interp2d::interpolate_at_value<double>(
             image,
             vector2d(-0.5, -0.5),
-            image.get_dimensions()),
+            image.getDimensions()),
         1.0
     );
 
@@ -76,7 +76,7 @@ TEST(Interp2DTest, BilinearInterpolationAtBoundary) {
         interp2d::interpolate_at_value<double>(
             image,
             vector2d(2.5, 2.5),
-            image.get_dimensions()),
+            image.getDimensions()),
         9.0
     );
 }

@@ -22,7 +22,7 @@ struct json_config {
     std::string path_moving_image;
 
     // Registration parameters with default values
-    ModelOption option = ModelOption::HORN_SCHUNCK;
+    modelOption option = modelOption::HORN_SCHUNCK;
 
     std::size_t nrefine = 0;
     std::vector<std::size_t> niter = {100, 100, 100, 100};
@@ -92,7 +92,7 @@ void convert_cimg_to_opticalflow(opticalflow::Image& image, cimg_library::CImg<d
     const dim dimin(cimage.width(), cimage.height());
     const std::size_t size = dimin.x * dimin.y;
 
-    if (image.get_dimensions() != dimin)
+    if (image.getDimensions() != dimin)
         throw std::runtime_error("In convert_cimg_to_opticalflow(Image&, cimg_library::CImg<double>&), dimensions of input and target have to equal");
 
     // Convert cimage to grayscale, raw image. Average over 3 color channels
