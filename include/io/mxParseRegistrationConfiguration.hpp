@@ -9,9 +9,9 @@
 #define MX_PARSE_REGISTRATION_CONFIGURATION_HPP
 
 #include <vector>
+#include <mex.h>
 
-#include "mex.h"
-
+#include "mxParser.hpp"
 #include "registrationConfiguration.hpp"
 
 inline registrationConfiguration mxParseRegistrationConfiguration(const mxArray* input) {

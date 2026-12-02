@@ -14,7 +14,6 @@
 #include <vector>
 
 #include "coord2d.hpp"
-#include "mxParser.hpp"
 
 enum class verboseOption {SILENT, DISABLE_WARNING, VERBOSE};
 enum class modelOption {HORN_SCHUNCK, CORNELIUS_KANADE};

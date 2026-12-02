@@ -8,8 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(BUILD_STANDALONE_EXE "Build standalone optical flow executable" ON)
 option(BUILD_TESTS "Build GoogleTest tests" OFF)
-option(BUILD_MATLAB_MEX "Build Matlab MEX wrapper" ON)
-option(BUILD_OCTAVE_MEX "Build Octave MEX wrapper" ON)
+# option(BUILD_MATLAB_MEX "Build Matlab MEX wrapper" ON)
+# option(BUILD_OCTAVE_MEX "Build Octave MEX wrapper" ON)
 
 
 # ============================================================
@@ -18,17 +18,19 @@ option(BUILD_OCTAVE_MEX "Build Octave MEX wrapper" ON)
 
 add_library(ImageRegistration
     src/ImageRegistration.cpp
-    src/IterativeSolver.cpp
 )
 
 set_target_properties(ImageRegistration
     PROPERTIES
+        ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/mex"
         POSITION_INDEPENDENT_CODE ON
 )
 
 target_include_directories(ImageRegistration
     PUBLIC
         ${PROJECT_SOURCE_DIR}/include
+        ${PROJECT_SOURCE_DIR}/include/io
+        ${PROJECT_SOURCE_DIR}/include/opticalflow
 )
 
 
@@ -128,99 +130,99 @@ if(BUILD_TESTS)
 endif()
 
 
-# ============================================================
-# Octave MEX
-# ============================================================
-if(BUILD_OCTAVE_MEX)
+# # ============================================================
+# # Octave MEX
+# # ============================================================
+# if(BUILD_OCTAVE_MEX)
 
-    find_program(MKOCTFILE_EXECUTABLE
-        NAMES mkoctfile
-    )
+#     find_program(MKOCTFILE_EXECUTABLE
+#         NAMES mkoctfile
+#     )
 
-    if(MKOCTFILE_EXECUTABLE)
+#     if(MKOCTFILE_EXECUTABLE)
 
-        message(STATUS "mkoctfile found: ${MKOCTFILE_EXECUTABLE}")
+#         message(STATUS "mkoctfile found: ${MKOCTFILE_EXECUTABLE}")
 
-        execute_process(
-            COMMAND ${MKOCTFILE_EXECUTABLE} -p OCTINCLUDEDIR
-            OUTPUT_VARIABLE OCTAVE_INCLUDE_DIR
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-        )
+#         execute_process(
+#             COMMAND ${MKOCTFILE_EXECUTABLE} -p OCTINCLUDEDIR
+#             OUTPUT_VARIABLE OCTAVE_INCLUDE_DIR
+#             OUTPUT_STRIP_TRAILING_WHITESPACE
+#         )
 
-        if(EXISTS "${OCTAVE_INCLUDE_DIR}/mex.h")
+#         if(EXISTS "${OCTAVE_INCLUDE_DIR}/mex.h")
 
-            message(STATUS "Octave include directory: ${OCTAVE_INCLUDE_DIR}")
-            message(STATUS "Octave MEX: ENABLED")
+#             message(STATUS "Octave include directory: ${OCTAVE_INCLUDE_DIR}")
+#             message(STATUS "Octave MEX: ENABLED")
 
-            add_custom_target(OctaveOpticalFlow2d ALL
+#             add_custom_target(OctaveOpticalFlow2d ALL
 
-                COMMAND
-                    ${MKOCTFILE_EXECUTABLE}
-                    --mex
-                    -O3
-                    -I${PROJECT_SOURCE_DIR}/include
-                    -o
-                    ${PROJECT_SOURCE_DIR}/mex/OctaveOpticalFlow2d.mex
-                    ${PROJECT_SOURCE_DIR}/src/WrapperOpticalFlow2d.cpp
-                    $<TARGET_FILE:ImageRegistration>
+#                 COMMAND
+#                     ${MKOCTFILE_EXECUTABLE}
+#                     --mex
+#                     -O3
+#                     -I${PROJECT_SOURCE_DIR}/include
+#                     -o
+#                     ${PROJECT_SOURCE_DIR}/mex/OctaveOpticalFlow2d.mex
+#                     ${PROJECT_SOURCE_DIR}/src/WrapperOpticalFlow2d.cpp
+#                     $<TARGET_FILE:ImageRegistration>
 
-                DEPENDS
-                    ImageRegistration
+#                 DEPENDS
+#                     ImageRegistration
 
-                WORKING_DIRECTORY
-                    ${PROJECT_SOURCE_DIR}
-            )
+#                 WORKING_DIRECTORY
+#                     ${PROJECT_SOURCE_DIR}
+#             )
 
-        else()
+#         else()
 
-            message(STATUS
-                "mex.h not found in ${OCTAVE_INCLUDE_DIR} -- skipping MEX"
-            )
+#             message(STATUS
+#                 "mex.h not found in ${OCTAVE_INCLUDE_DIR} -- skipping MEX"
+#             )
 
-        endif()
+#         endif()
 
-    else()
+#     else()
 
-        message(STATUS "mkoctfile not found -- skipping MEX")
+#         message(STATUS "mkoctfile not found -- skipping MEX")
 
-    endif()
+#     endif()
 
-endif()
+# endif()
 
-# ============================================================
-# Matlab MEX
-# ============================================================
-if (BUILD_MATLAB_MEX)
+# # ============================================================
+# # Matlab MEX
+# # ============================================================
+# if (BUILD_MATLAB_MEX)
 
-    find_package(Matlab QUIET COMPONENTS MEX_COMPILER)
+#     find_package(Matlab QUIET COMPONENTS MEX_COMPILER)
 
-    if(Matlab_FOUND)
-        message(STATUS "MATLAB found: ${Matlab_ROOT_DIR}")
+#     if(Matlab_FOUND)
+#         message(STATUS "MATLAB found: ${Matlab_ROOT_DIR}")
 
-        matlab_add_mex(
-            NAME MatlabOpticalFlow2d
-            SRC
-                src/WrapperOpticalFlow2d.cpp
-            LINK_TO
-                ImageRegistration
-        )
+#         matlab_add_mex(
+#             NAME MatlabOpticalFlow2d
+#             SRC
+#                 src/WrapperOpticalFlow2d.cpp
+#             LINK_TO
+#                 ImageRegistration
+#         )
 
-        target_include_directories(MatlabOpticalFlow2d
-            PRIVATE
-                ${PROJECT_SOURCE_DIR}/include
-        )
+#         target_include_directories(MatlabOpticalFlow2d
+#             PRIVATE
+#                 ${PROJECT_SOURCE_DIR}/include
+#         )
 
-        add_custom_command(TARGET MatlabOpticalFlow2d POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "$<TARGET_FILE:MatlabOpticalFlow2d>"
-                "${PROJECT_SOURCE_DIR}/mex/$<TARGET_FILE_NAME:MatlabOpticalFlow2d>"
-        )
+#         add_custom_command(TARGET MatlabOpticalFlow2d POST_BUILD
+#             COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+#                 "$<TARGET_FILE:MatlabOpticalFlow2d>"
+#                 "${PROJECT_SOURCE_DIR}/mex/$<TARGET_FILE_NAME:MatlabOpticalFlow2d>"
+#         )
 
-    else()
+#     else()
 
-        message(STATUS "MATLAB/MEX compiler not found -- skipping MEX")
+#         message(STATUS "MATLAB/MEX compiler not found -- skipping MEX")
 
-    endif()
+#     endif()
 
 
-endif()
+# endif()
