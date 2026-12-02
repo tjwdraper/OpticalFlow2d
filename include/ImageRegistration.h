@@ -44,12 +44,11 @@ class ImageRegistration {
 
         // Getters and setters
         void setReferenceImage(const parseInputField& parser, const dim dimin);
-        void setMovingImage(const parseInputField& parser, const dim dimin);
-        
+        void setMovingImage(const parseInputField& parser, const dim dimin);   
         void getEstimatedMotion(parseOutputField& parser, const dim dimin) const;
-        const opticalflow::Motion& getEstimatedMotion() const;
-
         void getResidueImage(parseOutputField& parser, const dim dimin) const;
+
+        const opticalflow::Motion& getEstimatedMotion() const;
 
         // Estimate motion
         void estimateOpticalFlow();
